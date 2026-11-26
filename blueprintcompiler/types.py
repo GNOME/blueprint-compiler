@@ -17,6 +17,8 @@
 #
 # SPDX-License-Identifier: LGPL-3.0-or-later
 
+from __future__ import annotations
+
 from typing import Iterable
 
 
@@ -25,11 +27,11 @@ class GirType:
     def doc(self) -> str | None:
         return None
 
-    def assignable_to(self, other: "GirType" | None) -> bool:
+    def assignable_to(self, other: GirType | None) -> bool:
         """Whether an expression of this type can certainly be directly assigned to another type without casting."""
         raise NotImplementedError()
 
-    def castable_to(self, other: "GirType") -> bool:
+    def castable_to(self, other: GirType) -> bool:
         """Whether an expression of this type can be assigned to another type with a cast.
 
         For example, since Label inherits Widget, Widget can be cast to Label (since
@@ -41,11 +43,11 @@ class GirType:
         """
         return self.assignable_to(other)
 
-    def parent_types(self) -> Iterable["GirType"]:
+    def parent_types(self) -> Iterable[GirType]:
         return []
 
     @staticmethod
-    def common_ancestor(types: list["GirType"]) -> "GirType" | None:
+    def common_ancestor(types: list[GirType]) -> GirType | None:
         """Returns the most specific type that both this and the other type can be assigned to, or None if there is no such type."""
 
         if len(types) == 0:

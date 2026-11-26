@@ -17,6 +17,8 @@
 #
 # SPDX-License-Identifier: LGPL-3.0-or-later
 
+from __future__ import annotations
+
 import os
 import sys
 from functools import cached_property
@@ -111,7 +113,7 @@ except ValueError:
 
     value_info_get_value = GIRepository.value_info_get_value
 
-_namespace_cache: dict[str, "Namespace"] = {}
+_namespace_cache: dict[str, Namespace] = {}
 _xml_cache: dict[str, xml_reader.Element] = {}
 
 _user_typelib_search_paths: list[str] = []
@@ -126,7 +128,7 @@ def add_gir_search_path(path: str):
     _user_gir_search_paths.append(path)
 
 
-def get_namespace(namespace: str, version: str) -> "Namespace":
+def get_namespace(namespace: str, version: str) -> Namespace:
     filename = f"{namespace}-{version}.typelib"
 
     if filename not in _namespace_cache:
@@ -255,7 +257,7 @@ class GirNode:
     xml_tag: str
 
     def __init__(
-        self, container: "GirNode" | None, info: GIRepository.BaseInfo | None
+        self, container: GirNode | None, info: GIRepository.BaseInfo | None
     ) -> None:
         self.container = container
         self.info = info
@@ -353,7 +355,7 @@ class GirNode:
 class Property(GirNode):
     xml_tag = "property"
 
-    def __init__(self, klass: "Class" | "Interface", info: GIRepository.BaseInfo):
+    def __init__(self, klass: Class | Interface, info: GIRepository.BaseInfo):
         super().__init__(klass, info)
 
     @cached_property
@@ -417,9 +419,7 @@ class Signature(GirNode):
 class Signal(GirNode):
     xml_tag = "glib:signal"
 
-    def __init__(
-        self, klass: "Class" | "Interface", info: GIRepository.BaseInfo
-    ) -> None:
+    def __init__(self, klass: Class | Interface, info: GIRepository.BaseInfo) -> None:
         super().__init__(klass, info)
 
     @cached_property
@@ -461,7 +461,7 @@ class ObjectType(GirType):
 class Interface(GirNode, ObjectType):
     xml_tag = "interface"
 
-    def __init__(self, ns: "Namespace", info: GIRepository.BaseInfo):
+    def __init__(self, ns: Namespace, info: GIRepository.BaseInfo):
         super().__init__(ns, info)
 
     @cached_property
@@ -483,7 +483,7 @@ class Interface(GirNode, ObjectType):
         return result
 
     @cached_property
-    def prerequisites(self) -> list["Class" | "Interface"]:
+    def prerequisites(self) -> list[Class | Interface]:
         n_prerequisites = interface_info_get_n_prerequisites(self.info)
         if n_prerequisites == 0:
             gobject = self.get_containing(Repository).get_type("Object", "GObject")
@@ -528,7 +528,7 @@ class Interface(GirNode, ObjectType):
 class ExternType(ObjectType):
     def __init__(
         self,
-        repo: "Repository",
+        repo: Repository,
         ns: str | None,
         name: str,
         known_is_class: bool = False,
@@ -578,7 +578,7 @@ class ExternType(ObjectType):
 class Class(GirNode, ObjectType):
     xml_tag = "class"
 
-    def __init__(self, ns: "Namespace", info: GIRepository.BaseInfo) -> None:
+    def __init__(self, ns: Namespace, info: GIRepository.BaseInfo) -> None:
         super().__init__(ns, info)
 
     @property
@@ -617,7 +617,7 @@ class Class(GirNode, ObjectType):
         return result
 
     @cached_property
-    def parent(self) -> "Class" | None:
+    def parent(self) -> Class | None:
         if entry := object_info_get_parent(self.info):
             return self.get_containing(Repository)._resolve_entry(entry)
         else:
@@ -664,7 +664,7 @@ class Class(GirNode, ObjectType):
 
             return False
 
-    def parent_types(self) -> Iterable["Class"]:
+    def parent_types(self) -> Iterable[Class]:
         if self.parent:
             yield self.parent
             yield from self.parent.parent_types()
@@ -726,7 +726,7 @@ class TemplateType(ObjectType):
         else:
             return self.parent.signals
 
-    def assignable_to(self, other: "GirType" | None) -> bool:
+    def assignable_to(self, other: GirType | None) -> bool:
         if self == other:
             return True
         elif isinstance(other, Interface):
@@ -752,7 +752,7 @@ class TemplateType(ObjectType):
 class EnumMember(GirNode):
     xml_tag = "member"
 
-    def __init__(self, enum: "Enumeration", info: GIRepository.BaseInfo) -> None:
+    def __init__(self, enum: Enumeration, info: GIRepository.BaseInfo) -> None:
         super().__init__(enum, info)
 
     @property
@@ -778,7 +778,7 @@ class EnumMember(GirNode):
 class Enumeration(GirNode, GirType):
     xml_tag = "enumeration"
 
-    def __init__(self, ns: "Namespace", info: GIRepository.BaseInfo) -> None:
+    def __init__(self, ns: Namespace, info: GIRepository.BaseInfo) -> None:
         super().__init__(ns, info)
 
     @cached_property
@@ -821,7 +821,7 @@ class Enumeration(GirNode, GirType):
 class Boxed(GirNode, GirType):
     xml_tag = "glib:boxed"
 
-    def __init__(self, ns: "Namespace", info: GIRepository.BaseInfo) -> None:
+    def __init__(self, ns: Namespace, info: GIRepository.BaseInfo) -> None:
         super().__init__(ns, info)
 
     @cached_property
@@ -846,13 +846,13 @@ class Boxed(GirNode, GirType):
 class Bitfield(Enumeration):
     xml_tag = "bitfield"
 
-    def __init__(self, ns: "Namespace", info: GIRepository.BaseInfo) -> None:
+    def __init__(self, ns: Namespace, info: GIRepository.BaseInfo) -> None:
         super().__init__(ns, info)
 
 
 class Namespace(GirNode):
     def __init__(
-        self, repo: "Repository", gir_repo: GIRepository.Repository, name: str
+        self, repo: Repository, gir_repo: GIRepository.Repository, name: str
     ) -> None:
         super().__init__(repo, None)
         self.gir_repo = gir_repo

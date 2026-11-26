@@ -17,6 +17,7 @@
 #
 # SPDX-License-Identifier: LGPL-3.0-or-later
 
+from __future__ import annotations
 
 import enum
 import json
@@ -87,7 +88,7 @@ class Completion:
     text: str | None = None
     snippet: str | None = None
     detail: str | None = None
-    additional_text_edits: list["TextEdit"] | None = None
+    additional_text_edits: list[TextEdit] | None = None
 
     def to_json(self, snippets: bool):
         insert_text = self.text or self.label
@@ -184,7 +185,7 @@ class DocumentSymbol:
     range: Range
     selection_range: Range
     detail: str | None = None
-    children: list["DocumentSymbol"] = field(default_factory=list)
+    children: list[DocumentSymbol] = field(default_factory=list)
 
 
 @dataclass

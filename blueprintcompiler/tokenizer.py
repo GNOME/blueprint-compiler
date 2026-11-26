@@ -196,14 +196,14 @@ class Range:
         return self.source.text[self.start : self.end]
 
     @property
-    def with_trailing_newline(self) -> "Range":
+    def with_trailing_newline(self) -> Range:
         if len(self.source.text) > self.end and self.source.text[self.end] == "\n":
             return Range(self.start, self.end + 1, self.source)
         else:
             return self
 
     @property
-    def with_preceding_whitespace(self) -> "Range":
+    def with_preceding_whitespace(self) -> Range:
         start = self.start
         while start > 0 and self.source.text[start - 1].isspace():
             start -= 1
@@ -266,14 +266,14 @@ class Range:
         return result
 
     @staticmethod
-    def join(a: "Range" | None, b: "Range" | None) -> "Range" | None:
+    def join(a: Range | None, b: Range | None) -> Range | None:
         if a is None:
             return b
         if b is None:
             return a
         return Range(min(a.start, b.start), max(a.end, b.end), a.source)
 
-    def __contains__(self, other: int | "Range") -> bool:
+    def __contains__(self, other: int | Range) -> bool:
         if isinstance(other, int):
             return self.start <= other <= self.end
         else:
@@ -282,7 +282,7 @@ class Range:
     def to_json(self):
         return self.source.idxs_to_range(self.start, self.end)
 
-    def overlaps(self, other: "Range") -> bool:
+    def overlaps(self, other: Range) -> bool:
         return not (self.end < other.start or self.start > other.end)
 
 
@@ -295,7 +295,7 @@ class TextEdit:
         return {"range": self.range.to_json(), "newText": self.newText}
 
     @staticmethod
-    def apply_edits(string: str, edits: list["TextEdit"]):
+    def apply_edits(string: str, edits: list[TextEdit]):
         offset = 0
         edits = sorted(edits, key=lambda e: e.range.start)
         for edit in edits:

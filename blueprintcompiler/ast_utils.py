@@ -17,6 +17,8 @@
 #
 # SPDX-License-Identifier: LGPL-3.0-or-later
 
+from __future__ import annotations
+
 from collections import ChainMap, defaultdict
 from functools import cached_property
 from typing import Callable, Generator, Iterator, TypeVar, overload
@@ -34,14 +36,14 @@ class Children:
     def __init__(self, children):
         self._children = children
 
-    def __iter__(self) -> Iterator["AstNode"]:
+    def __iter__(self) -> Iterator[AstNode]:
         return iter(self._children)
 
     @overload
     def __getitem__(self, key: type[TType]) -> list[TType]: ...
 
     @overload
-    def __getitem__(self, key: int) -> "AstNode": ...
+    def __getitem__(self, key: int) -> AstNode: ...
 
     def __getitem__(self, key):
         if isinstance(key, int):
@@ -72,7 +74,7 @@ TAttr = TypeVar("TAttr")
 class Ctx:
     """Allows accessing values from higher in the syntax tree."""
 
-    def __init__(self, node: "AstNode") -> None:
+    def __init__(self, node: AstNode) -> None:
         self.node = node
 
     def __getitem__(self, key: type[TCtx]) -> TCtx | None:
@@ -235,7 +237,7 @@ class AstNode:
         return result
 
     def validate_unique_in_parent(
-        self, error: str, check: Callable[["AstNode"], bool] | None = None
+        self, error: str, check: Callable[[AstNode], bool] | None = None
     ):
         for child in self.parent.children:
             if child is self:

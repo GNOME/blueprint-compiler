@@ -17,6 +17,7 @@
 #
 # SPDX-License-Identifier: LGPL-3.0-or-later
 
+from __future__ import annotations
 
 from functools import cached_property
 from xml import sax
@@ -53,7 +54,7 @@ class Element:
     def cdata(self) -> str:
         return "".join(self.cdata_chunks)
 
-    def get_elements(self, name: str) -> list["Element"]:
+    def get_elements(self, name: str) -> list[Element]:
         return [child for child in self.children if child.tag == name]
 
     def __getitem__(self, key: str):

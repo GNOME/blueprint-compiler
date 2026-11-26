@@ -17,6 +17,7 @@
 #
 # SPDX-License-Identifier: LGPL-3.0-or-later
 
+from __future__ import annotations
 
 from functools import cached_property
 from typing import cast
@@ -44,7 +45,7 @@ class ExprBase(AstNode):
         raise NotImplementedError()
 
     @property
-    def rhs(self) -> "ExprBase" | None:
+    def rhs(self) -> ExprBase | None:
         if isinstance(self.parent, Expression):
             children = list(self.parent.children)
             if children.index(self) + 1 < len(children):

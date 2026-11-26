@@ -17,6 +17,8 @@
 #
 # SPDX-License-Identifier: LGPL-3.0-or-later
 
+from __future__ import annotations
+
 from dataclasses import dataclass
 
 from .common import *
@@ -89,7 +91,7 @@ class Binding(AstNode):
         return self.children[BindingFlag]
 
     @property
-    def simple_binding(self) -> "SimpleBinding" | None:
+    def simple_binding(self) -> SimpleBinding | None:
         expr = self.expression.last
 
         if isinstance(expr, CastExpr):

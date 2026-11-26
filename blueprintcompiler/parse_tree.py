@@ -19,6 +19,8 @@
 
 """Utilities for parsing an AST from a token stream."""
 
+from __future__ import annotations
+
 from enum import Enum
 from typing import Any
 
@@ -74,7 +76,7 @@ class ParseGroup:
         self.incomplete = False
         self.source = source
 
-    def add_child(self, child: "ParseGroup"):
+    def add_child(self, child: ParseGroup):
         self.children.append(child)
 
     def set_val(self, key: str, val: Any, token: Token | None):
@@ -122,7 +124,7 @@ class ParseContext:
 
         self.emitted_eof = False
 
-    def create_child(self) -> "ParseContext":
+    def create_child(self) -> ParseContext:
         """Creates a new ParseContext at this context's position. The new
         context will be used to parse one node. If parsing is successful, the
         new context will be applied to "self". If parsing fails, the new
@@ -133,7 +135,7 @@ class ParseContext:
         ctx.binding_power = self.binding_power
         return ctx
 
-    def apply_child(self, other: "ParseContext"):
+    def apply_child(self, other: ParseContext):
         """Applies a child context to this context."""
 
         if other.group is not None:
@@ -276,13 +278,13 @@ class ParseNode:
     def _parse(self, ctx: ParseContext) -> bool:
         raise NotImplementedError()
 
-    def err(self, message: str) -> "Err":
+    def err(self, message: str) -> Err:
         """Causes this ParseNode to raise an exception if it fails to parse.
         This prevents the parser from backtracking, so you should understand
         what it does and how the parser works before using it."""
         return Err(self, message)
 
-    def expected(self, expect: str) -> "Err":
+    def expected(self, expect: str) -> Err:
         """Convenience method for err()."""
         return self.err("Expected " + expect)
 

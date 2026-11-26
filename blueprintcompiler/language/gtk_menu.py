@@ -17,6 +17,8 @@
 #
 # SPDX-License-Identifier: LGPL-3.0-or-later
 
+from __future__ import annotations
+
 from blueprintcompiler.language.values import StringValue
 
 from .common import *
@@ -55,7 +57,7 @@ class Menu(AstNode):
         return self.tokens["tag"]
 
     @property
-    def items(self) -> list["Menu" | "MenuAttribute"]:
+    def items(self) -> list[Menu | MenuAttribute]:
         return self.children
 
     @validate("id")
