@@ -46,6 +46,12 @@ build:
         coverage_format: cobertura
         path: coverage.xml
 
+older-python:
+  image: registry.gitlab.gnome.org/gnome/blueprint-compiler
+  stage: build
+  script:
+    - G_DEBUG=fatal-warnings xvfb-run python3.11 -m unittest
+
 fuzz:
   image: registry.gitlab.gnome.org/gnome/blueprint-compiler
   stage: build
