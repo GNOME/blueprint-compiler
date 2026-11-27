@@ -172,9 +172,7 @@ class InfixExpr(ExprBase):
 
     @property
     def range(self):
-        return Range(
-            self.lhs.range.start, super().range.end, self.lhs.range.source
-        )
+        return Range(self.lhs.range.start, super().range.end, self.lhs.range.source)
 
 
 class LiteralExpr(ExprBase):
