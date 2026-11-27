@@ -6,7 +6,7 @@ corresponding .blp file and regenerate this file with blueprint-compiler.
 -->
 <interface>
   <requires lib="gtk" version="4.0"/>
-  <object class="GtkLabel">
+  <object class="GtkLabel" id="label1">
     <binding name="margin-start">
       <closure function="blpx_sub_int" type="gint">
         <constant type="gint">3</constant>
