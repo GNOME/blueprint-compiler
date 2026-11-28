@@ -12,10 +12,10 @@ RUN ./install_deps.sh
 # Build wheels for pygobject and pythonfuzz. Building them as wheels here allows us to install them later
 # without including a C toolchain in the final image.
 RUN python3.11 -m ensurepip
-RUN python3.11 -m pip wheel --wheel-dir=/opt/wheels pygobject
+RUN python3.11 -m pip wheel --wheel-dir=/opt/wheels/py3.11 pygobject
 
 # The version on PyPI is very old and doesn't install. Use the upstream package registry instead.
-RUN python3.11 -m pip wheel --wheel-dir=/opt/wheels --extra-index-url https://gitlab.com/api/v4/projects/19904939/packages/pypi/simple pythonfuzz
+RUN pip wheel --wheel-dir=/opt/wheels/current --extra-index-url https://gitlab.com/api/v4/projects/19904939/packages/pypi/simple pythonfuzz
 
 # Clean up some unnecessary files
 RUN rm -rf /opt/stage/usr/share/doc
@@ -33,7 +33,8 @@ RUN dnf install -y gtk4 libadwaita python3 python3-pip python3-gobject git diffu
 
 RUN --mount=type=bind,from=base,source=/opt/wheels,target=/opt/wheels \
 	python3.11 -m ensurepip \
-	&& python3.11 -m pip install --no-cache-dir --no-index --only-binary=:all: --find-links=/opt/wheels pygobject pythonfuzz \
-	&& python3.11 -m pip uninstall -y pip
+	&& python3.11 -m pip install --no-cache-dir --no-index --only-binary=:all: --find-links=/opt/wheels/py3.11 pygobject \
+	&& python3.11 -m pip uninstall -y pip \
+	&& pip3 install --no-cache-dir --no-index --find-links=/opt/wheels/current pythonfuzz
 
 COPY --from=base /opt/stage /
